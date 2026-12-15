@@ -74,10 +74,10 @@ npm run typecheck  # TypeScript 类型检查
 | `ALLOW_REMOTE` | 设为 `1` 允许局域网/其他设备访问（高风险，见下文） | `0` |
 | `OPEN_BROWSER` | 设为 `1` 启动后自动打开浏览器（一键脚本已自动设置） | `0` |
 
-### 使用本地 Ollama（推荐较大模型）
+### 使用本地 Ollama（推荐）
 
 ```bash
-LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=qwen3.5:8b npm start
+LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=qwen3.5:0.8b npm start
 ```
 
 Qwen3 / Qwen3.5 等属于思考模型，默认会先输出很长的思考过程，容易耗尽输出长度，表现为“连接成功但分析失败（模型返回内容为空）”。在设置页保持勾选 **「关闭 Ollama 思考模式」**（默认开启）后，应用会对 Ollama 传入 `reasoning_effort: "none"` 跳过思考，更快也更稳定。
