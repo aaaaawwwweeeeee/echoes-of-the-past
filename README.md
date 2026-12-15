@@ -96,14 +96,17 @@ Qwen3 / Qwen3.5 等属于思考模型，默认会先输出很长的思考过程�
 - **本地存储**：日记、对话、人物画像保存在 `data/past-self.db`（SQLite，表 `entries`、`conversations`、`personas`、`meta`；使用 Node.js 内置 `node:sqlite`，无需额外依赖）。模型设置与 API Key 保存在 `data/settings.json`。
 - **默认仅本机可访问**：服务绑定 `127.0.0.1`，并校验 API 的 `Host` 与 `Origin`，阻止外部网页跨站读取或 DNS rebinding。**不要**把端口直接暴露到公网；应用没有登录鉴权，如确需局域网访问才设置 `ALLOW_REMOTE=1` 并自行承担风险。
 - **减少外发**：不配置大模型或使用本地 Ollama 时，数据不会离开本机。配置在线模型后，保存/重新分析日记、生成画像、对话和测试连接时会把相关文本发送给你填写的模型服务。
-- **开源发布安全**：`data/`、`*.db`、`*.bak`、`.env` 已被 `.gitignore` 忽略；示例日记为虚构内容。推送前请运行：
+- **开源发布安全**：`data/`、`*.db`、`*.bak`、`.env` 已被 `.gitignore` 忽略；示例日记为虚构内容。`npm install` 时会自动安装本地 Git 钩子（也可以手动执行 `npm run hooks:install`）：之后每次 `git commit` 会检查暂存区，`git push` 会检查工作区、已跟踪文件与提交历史，一旦发现 `data/`、数据库、`.env`、密钥或本机用户路径就会**直接阻止提交/推送**。
+
+  推送前也可以手动检查：
 
   ```bash
   npm run check:secrets
   git status
+  git ls-files | grep -E '^(data|dist|node_modules)/' || echo "没有本地数据被跟踪"
   ```
 
-  确认待提交列表中没有 `data/`、`.env` 或真实日记/密钥。完整说明、数据外发范围、误提交后的处理方式见 [SECURITY.md](SECURITY.md)。
+  确认待提交列表中没有 `data/`、`.env` 或真实日记/密钥。**不要**使用 `git add -f data/` 这类强制添加命令。完整说明、数据外发范围、误提交后的处理方式见 [SECURITY.md](SECURITY.md)。
 - **旧版本数据迁移**：如果目录中存在旧版的 `data/db.json`，首次启动会自动迁移进 SQLite，并将旧文件重命名为 `data/db.json.migrated-<时间戳>.bak` 备份。设置页可随时导出/导入 JSON 备份。
 
 ## 项目结构

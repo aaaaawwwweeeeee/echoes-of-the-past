@@ -7,6 +7,7 @@
 - **数据只存在本机**：日记、对话、人物画像保存在 `data/past-self.db`（SQLite），模型设置与 API Key 保存在 `data/settings.json`。没有账号系统、没有云端同步、没有埋点统计。
 - **默认只监听本机**：服务默认绑定 `127.0.0.1`，并校验 API 请求的 `Host` 与 `Origin`，拒绝非本机来源的请求，降低 DNS rebinding 和其他网页跨站访问本地日记的风险。
 - **敏感目录已被 Git 忽略**：`.gitignore` 忽略 `data/`、`*.db`、`*.bak`、`.env`、`.env.*` 等，示例数据是虚构的 2023–2025 年日记，不含真实个人信息。
+- **自动阻止误提交 / 误推送**：项目自带 `scripts/check-secrets.mjs` 和 Git 钩子（`npm install` 时自动安装，也可手动执行 `npm run hooks:install`）。`pre-commit` 检查本次暂存的文件，`pre-push` 检查工作区、Git 已跟踪列表和提交历史；只要发现 `data/`、`*.db`、`*.bak`、`settings.json`、`.env`、疑似 API Key、私钥或本机用户路径，就会中止 `git commit` / `git push`。钩子只保存在你本机的 `.git/hooks/`，不会随仓库分发，其他人克隆后执行 `npm install` 会自动装好。
 - **API Key 不回传完整内容**：前端设置页只能拿到打码后的 Key 提示（如 `sk-***abcd`），完整 Key 仅保存在服务端本地文件中；调用模型时直接从你的电脑发往你填写的服务地址，不经过第三方中转。
 - **默认离线可用**：不配置大模型时，情绪分析、安慰段落和对话全部在本机完成，不会产生任何外部网络请求（联网仅可能发生在浏览器访问你配置的模型地址时）。
 - **防止误操作**：只有今天的日记允许重新分析或修改，过去的日记保存后封存；删除、清空、导入、发送等操作均有二次确认；删除类操作使用红色警示样式。
@@ -29,11 +30,13 @@
 3. 推送前运行：
 
    ```bash
-   npm run check:secrets
+   npm run hooks:install   # 如果还没装过 Git 钩子
+   npm run check:secrets   # 扫描工作区、已跟踪文件与提交历史
    git status
+   git ls-files | grep -E '^(data|dist|node_modules)/' || echo "没有本地数据被跟踪"
    ```
 
-   确认没有 `data/`、`*.db`、`.env` 或疑似密钥文件处于待提交状态。
+   确认没有 `data/`、`*.db`、`.env` 或疑似密钥文件处于待提交状态。钩子会自动拦截 `git add -f data/...` 之类的误操作，但请不要主动绕过它。
 4. 如果你曾经误把 `data/` 或 Key 提交进 Git 历史：立即到对应平台**撤销并更换 API Key**，然后清理历史（例如 `git filter-repo` 或 BFG），仅删除最新提交里的文件不足以清除历史记录。
 5. 分享截图 / 日志 / Issue 时，注意遮挡真实姓名、聊天记录里的他人信息、API Key、本机用户名和路径。
 6. 本项目没有登录鉴权，**不要**把服务端口直接暴露到公网。确实需要局域网访问时再设置 `ALLOW_REMOTE=1`，并自行承担风险。
